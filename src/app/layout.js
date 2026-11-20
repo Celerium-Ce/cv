@@ -1,27 +1,43 @@
-import { Geist, Geist_Mono } from "next/font/google";
+import { Source_Serif_4, Inter } from "next/font/google";
+import Script from "next/script";
 import "./globals.css";
+import ThemeToggle from "./ThemeToggle";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const serif = Source_Serif_4({
+  variable: "--font-serif",
   subsets: ["latin"],
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const sans = Inter({
+  variable: "--font-sans",
   subsets: ["latin"],
+  display: "swap",
 });
 
 export const metadata = {
   title: "Mohammad Umar",
-  description: "Mohammad Umar's personal website",
+  description:
+    "Mohammad Umar, final-year Computer Science undergraduate at IIIT-Delhi working on algorithms, complexity and quantum computing.",
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
+    <html lang="en" suppressHydrationWarning>
+      <body className={`${serif.variable} ${sans.variable}`}>
+        <Script id="theme-init" strategy="beforeInteractive">
+          {`
+            (function () {
+              try {
+                var t = localStorage.getItem("theme");
+                if (t === "light" || t === "dark") {
+                  document.documentElement.setAttribute("data-theme", t);
+                }
+              } catch (e) {}
+            })();
+          `}
+        </Script>
+        <ThemeToggle />
         {children}
       </body>
     </html>

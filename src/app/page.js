@@ -1,429 +1,420 @@
-'use client';
+const base = process.env.NODE_ENV === "production" ? "/cv" : "";
 
-import { useEffect, useState, useRef } from 'react';
-import Image from 'next/image'; // Add this import at the top
+const research = [
+  {
+    title: "Online Steiner forest in doubling metrics",
+    with: "Dr. Syamantak Das, IIIT-Delhi",
+    when: "2026 – present",
+    text: "Competitive analysis of the greedy algorithm for online Steiner forest in metrics of bounded doubling dimension, using net-based decompositions.",
+  },
+  {
+    title: "Quantum linear-algebraic graph algorithms",
+    with: "B.Tech. thesis, Dr. Debajyoti Bera, IIIT-Delhi",
+    when: "2026 – present",
+    text: "Block encodings of graph matrices and QSVT-based algorithms for graph problems, starting with quantum triangle counting.",
+  },
+  {
+    title: "Quantum breadth-first search",
+    with: "Dr. Debajyoti Bera, IIIT-Delhi",
+    when: "2025",
+    text: "A circuit-level implementation of quantum BFS with explicitly constructed graph oracles, and a close reading of a published quantum all-pairs-shortest-paths circuit.",
+  },
+];
 
-// Use loader pattern for GitHub Pages
-const imageLoader = ({ src }) => {
-  return process.env.NODE_ENV === 'production' ? `/cv${src}` : src
+const experience = [
+  {
+    role: "Research Intern, quantum error correction",
+    org: "IBM Research India",
+    when: "2025",
+  },
+  {
+    role: "Software Engineer Intern",
+    org: "Microsoft",
+    when: "2026",
+  },
+  {
+    role: "Teaching Assistant, Graph Theory",
+    org: "IIIT-Delhi",
+    when: "2026",
+  },
+];
+
+function Section({ label, id, children }) {
+  return (
+    <section id={id} className="mt-14 scroll-mt-10">
+      <h2 className="label mb-5">{label}</h2>
+      {children}
+    </section>
+  );
+}
+
+const NAV_LINKS = [
+  { href: "#about", label: "About" },
+  { href: "#research", label: "Research" },
+  { href: "#experience", label: "Experience" },
+  { href: "#education", label: "Education" },
+  { href: "#elsewhere", label: "Elsewhere" },
+];
+
+function SiteNav() {
+  return (
+    <nav className="site-nav" aria-label="Section navigation">
+      {NAV_LINKS.map((link) => (
+        <a key={link.href} href={link.href}>
+          {link.label}
+        </a>
+      ))}
+    </nav>
+  );
+}
+
+// Deterministic pseudo-random so server and client render the same stars.
+function seeded(seed) {
+  let x = seed;
+  return () => {
+    x = (x * 1664525 + 1013904223) % 4294967296;
+    return x / 4294967296;
+  };
+}
+
+const rand = seeded(7);
+const STAR_TOP = 20;
+const STAR_BOTTOM = 330;
+const stars = Array.from({ length: 600 }, (_, i) => {
+  const y = STAR_TOP + rand() * (STAR_BOTTOM - STAR_TOP);
+  const depth = (y - STAR_TOP) / (STAR_BOTTOM - STAR_TOP); // 0 near top, 1 near bottom
+  const x = rand() * 1200;
+  const r = 0.3 + rand() * 0.9;
+  // A sparse, faint floor so a few stars show up near the Elsewhere text
+  // too, well below the density of the main field further down.
+  const floor = rand() * 0.14;
+  const o = floor + 0.78 * rand() * depth;
+  return {
+    x,
+    y,
+    r,
+    o,
+    twinkle: i % 11 === 0 ? `d${(i % 3) + 1}` : null,
+  };
+}).slice(0, 450);
+
+const CLOUD_TOP = 15;
+const CLOUD_BOTTOM = 245;
+// Below this, clouds sit low enough to clear even a wrapped multi-line
+// paragraph on a narrow phone, so they never need the text-clearing mask.
+const CLOUD_SAFE_Y = 150;
+// Each cloud gets its own lobe layout (jittered from a base template) so
+// they read as individual shapes instead of one blob scaled up and down.
+const CLOUD_LOBE_TEMPLATE = [
+  { cx: 18, cy: 20, rx: 26, ry: 11 },
+  { cx: 0, cy: 15, rx: 15, ry: 12 },
+  { cx: 16, cy: 6, rx: 19, ry: 16 },
+  { cx: 34, cy: 10, rx: 16, ry: 13 },
+  { cx: 47, cy: 17, rx: 12, ry: 10 },
+];
+function makeCloudLobes() {
+  return CLOUD_LOBE_TEMPLATE.map((l) => ({
+    cx: l.cx + (rand() - 0.5) * 12,
+    cy: l.cy + (rand() - 0.5) * 7,
+    rx: l.rx * (0.75 + rand() * 0.5),
+    ry: l.ry * (0.75 + rand() * 0.5),
+  }));
+}
+const clouds = Array.from({ length: 16 }, () => {
+  const y = CLOUD_TOP + rand() * (CLOUD_BOTTOM - CLOUD_TOP);
+  const depth = (y - CLOUD_TOP) / (CLOUD_BOTTOM - CLOUD_TOP); // 0 far/small, 1 near/large
+  return {
+    x: rand() * 1200,
+    y,
+    s: 0.5 + depth * 0.55 + rand() * 0.2,
+    o: 0.45 + depth * 0.35 + rand() * 0.1,
+    // Most clouds sit behind the peaks; a minority drift in front of them.
+    front: rand() < 0.3,
+    lobes: makeCloudLobes(),
+    // Slow, slightly randomized side-to-side drift so the sky doesn't feel
+    // static, without the clouds visibly crossing the whole scene.
+    driftDur: 30 + rand() * 30,
+    driftDelay: -rand() * 40,
+    driftAmp: 5 + rand() * 7,
+  };
+});
+const cloudsNearText = clouds.filter((c) => c.y < CLOUD_SAFE_Y);
+const cloudsClear = clouds.filter((c) => c.y >= CLOUD_SAFE_Y);
+const cloudsClearBack = cloudsClear.filter((c) => !c.front);
+const cloudsClearFront = cloudsClear.filter((c) => c.front);
+const cloudsNearTextBack = cloudsNearText.filter((c) => !c.front);
+const cloudsNearTextFront = cloudsNearText.filter((c) => c.front);
+
+// Near (foreground) foothill ridge: a smoothed random walk rather than a
+// repeating sine shape, so hill height and spacing vary irregularly like a
+// real tree-lined ridgeline instead of looking machine-drawn.
+const ridgeRand = seeded(13);
+const RIDGE_SEGMENTS = 60;
+const RIDGE_BASE = 390;
+const ridgeWalk = [];
+let walkY = 0;
+for (let i = 0; i <= RIDGE_SEGMENTS; i++) {
+  walkY += (ridgeRand() - 0.5) * 12;
+  walkY = Math.max(-26, Math.min(26, walkY));
+  ridgeWalk.push(walkY);
+}
+const nearRangePath =
+  "M" +
+  ridgeWalk
+    .map((v, i) => {
+      const prev = ridgeWalk[Math.max(0, i - 1)];
+      const next = ridgeWalk[Math.min(ridgeWalk.length - 1, i + 1)];
+      const smoothed = (prev + v + next) / 3;
+      const x = (i / RIDGE_SEGMENTS) * 1200;
+      const y = RIDGE_BASE + smoothed + (ridgeRand() - 0.5) * 7;
+      return `${x.toFixed(1)} ${y.toFixed(1)}`;
+    })
+    .join(" L") +
+  " L1200 420 L0 420 Z";
+
+function Cloud({ x, y, s, o, lobes, driftDur, driftDelay, driftAmp }) {
+  return (
+    <g
+      transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(2)})`}
+      className="fill-[var(--cloud)]"
+      opacity={o.toFixed(2)}
+      filter="url(#cloud-blur)"
+    >
+      <g
+        className="cloud-drift"
+        style={{
+          animationDuration: `${driftDur.toFixed(1)}s`,
+          animationDelay: `${driftDelay.toFixed(1)}s`,
+          "--drift-amp": `${driftAmp.toFixed(1)}px`,
+        }}
+      >
+        {lobes.map((l, i) => (
+          <ellipse
+            key={i}
+            cx={l.cx.toFixed(1)}
+            cy={l.cy.toFixed(1)}
+            rx={l.rx.toFixed(1)}
+            ry={l.ry.toFixed(1)}
+          />
+        ))}
+      </g>
+    </g>
+  );
+}
+
+function Sky() {
+  return (
+    <>
+      <svg
+        viewBox="0 0 1200 420"
+        preserveAspectRatio="none"
+        className="absolute inset-0 h-full w-full"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <defs>
+          <filter id="star-glow" x="-300%" y="-300%" width="700%" height="700%">
+            <feGaussianBlur stdDeviation="1.4" />
+          </filter>
+        </defs>
+        <g className="stars-group">
+          {stars.map((st, i) => (
+            <g key={i}>
+              {st.twinkle && (
+                <circle
+                  cx={st.x.toFixed(1)}
+                  cy={st.y.toFixed(1)}
+                  r={(st.r * 2.4).toFixed(2)}
+                  fill="#f3efe4"
+                  opacity={(st.o * 0.3).toFixed(2)}
+                  filter="url(#star-glow)"
+                />
+              )}
+              <circle
+                cx={st.x.toFixed(1)}
+                cy={st.y.toFixed(1)}
+                r={st.r.toFixed(2)}
+                fill="#f3efe4"
+                opacity={st.o.toFixed(2)}
+                className={st.twinkle ? `twinkle ${st.twinkle}` : undefined}
+              />
+            </g>
+          ))}
+        </g>
+      </svg>
+      {/* Clouds low enough to always clear the text, any window width/wrap.
+          Rendered behind the mountains, like the bulk of real cloud cover. */}
+      <svg
+        viewBox="0 0 1200 420"
+        preserveAspectRatio="none"
+        className="clouds-layer absolute inset-0 h-full w-full"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <defs>
+          <filter id="cloud-blur" x="-60%" y="-60%" width="220%" height="220%">
+            <feGaussianBlur stdDeviation="1.8" />
+          </filter>
+        </defs>
+        {cloudsClearBack.map((c, i) => (
+          <Cloud key={i} {...c} />
+        ))}
+      </svg>
+      {/* Clouds near the text: a separate element so the clearing mask below
+          resolves against real CSS pixels (an inner <g> would mask against
+          SVG user space), kept clear of the text column at any width. */}
+      <svg
+        viewBox="0 0 1200 420"
+        preserveAspectRatio="none"
+        className="clouds-layer clouds-layer-near-text absolute inset-0 h-full w-full"
+        aria-hidden="true"
+        focusable="false"
+      >
+        {cloudsNearTextBack.map((c, i) => (
+          <Cloud key={i} {...c} />
+        ))}
+      </svg>
+      {/* Mountains: keep true proportions (crop the sides) instead of
+          stretching like the stars/clouds layers, which don't show the
+          distortion the way a jagged skyline silhouette would. */}
+      <svg
+        viewBox="0 0 1200 420"
+        preserveAspectRatio="xMidYMax slice"
+        className="absolute inset-0 h-full w-full"
+        aria-hidden="true"
+        focusable="false"
+      >
+        {/* far range: traced from a real sunrise photo of the range (pixel
+            skyline extracted via a luminance threshold between sky and
+            silhouette, then rescaled) rather than hand-drawn, so the
+            jagged edges match an actual Himalayan horizon */}
+        <path
+          d="M0 238 L5 238 L11 232 L16 226 L22 220 L27 220 L33 228 L38 230 L44 236 L49 248 L55 257 L60 267 L66 275 L71 275 L77 279 L82 283 L88 265 L93 257 L99 259 L104 257 L110 255 L115 257 L121 265 L126 279 L132 283 L137 285 L143 289 L148 289 L154 289 L159 291 L165 295 L170 303 L176 307 L181 307 L187 307 L192 303 L197 301 L203 295 L208 291 L214 287 L219 287 L225 291 L230 295 L236 299 L241 303 L247 303 L252 301 L258 301 L263 293 L269 299 L274 301 L280 309 L285 311 L291 311 L296 309 L302 303 L307 297 L313 295 L318 295 L324 301 L329 301 L335 305 L340 307 L346 313 L351 322 L357 328 L362 328 L368 330 L373 326 L379 328 L384 334 L389 336 L395 340 L400 342 L406 344 L411 340 L417 336 L422 334 L428 332 L433 336 L439 340 L444 340 L450 340 L455 338 L461 342 L466 344 L472 338 L477 342 L483 344 L488 348 L494 348 L499 348 L505 350 L510 348 L516 344 L521 336 L527 330 L532 322 L538 311 L543 301 L549 297 L554 297 L560 293 L565 289 L571 283 L576 287 L581 287 L587 283 L592 281 L598 281 L603 281 L609 279 L614 277 L620 263 L625 252 L631 244 L636 242 L642 244 L647 255 L653 261 L658 269 L664 271 L669 275 L675 283 L680 291 L686 297 L691 303 L697 307 L702 309 L708 313 L713 315 L719 315 L724 311 L730 307 L735 307 L741 307 L746 305 L752 299 L757 295 L763 293 L768 281 L773 275 L779 273 L784 279 L790 283 L795 289 L801 297 L806 297 L812 291 L817 289 L823 285 L828 291 L834 295 L839 299 L845 297 L850 299 L856 301 L861 295 L867 293 L872 293 L878 299 L883 299 L889 295 L894 291 L900 285 L905 279 L911 283 L916 289 L922 293 L927 297 L933 293 L938 293 L944 291 L949 289 L955 287 L960 283 L965 283 L971 283 L976 287 L982 287 L987 289 L993 287 L998 285 L1004 283 L1009 279 L1015 275 L1020 271 L1026 267 L1031 263 L1037 269 L1042 273 L1048 269 L1053 265 L1059 263 L1064 261 L1070 257 L1075 255 L1081 252 L1086 248 L1092 246 L1097 244 L1103 242 L1108 242 L1114 240 L1119 238 L1125 236 L1130 236 L1136 234 L1141 234 L1147 238 L1152 242 L1157 246 L1163 248 L1168 250 L1174 252 L1179 255 L1185 261 L1190 267 L1196 271 L1200 271 L1200 420 L0 420 Z"
+          className="fill-[var(--mtn-far)]"
+        />
+        {/* near range: lower, irregular foothill ridge */}
+        <path d={nearRangePath} className="fill-[var(--mtn-near)]" />
+      </svg>
+      {/* A minority of clouds drift in front of the peaks instead of
+          behind them, for a bit of depth. */}
+      <svg
+        viewBox="0 0 1200 420"
+        preserveAspectRatio="none"
+        className="clouds-layer absolute inset-0 h-full w-full"
+        aria-hidden="true"
+        focusable="false"
+      >
+        {cloudsClearFront.map((c, i) => (
+          <Cloud key={i} {...c} />
+        ))}
+      </svg>
+      <svg
+        viewBox="0 0 1200 420"
+        preserveAspectRatio="none"
+        className="clouds-layer clouds-layer-near-text absolute inset-0 h-full w-full"
+        aria-hidden="true"
+        focusable="false"
+      >
+        {cloudsNearTextFront.map((c, i) => (
+          <Cloud key={i} {...c} />
+        ))}
+      </svg>
+    </>
+  );
 }
 
 export default function Page() {
-  // Adding a log to see initial render
-  console.log("Rendering Page component");
-  
-  const [stars, setStars] = useState([]);
-  const [shootingStars, setShootingStars] = useState([]);
-  const [selectedButton, setSelectedButton] = useState("About me"); // Default selected button
-  
-  // Log when selection changes
-  useEffect(() => {
-    console.log("Selected button changed to:", selectedButton);
-  }, [selectedButton]);
-  
-  // Create a handler function to help debug
-  const handleButtonClick = (text) => {
-    console.log("Button clicked:", text);
-    setSelectedButton(text);
-  };
-  
-  // Fixed settings as requested
-  const density = 400;
-  const fadeThreshold = 99;
-  const curveIntensity = 6;
-  const galaxyPattern = true;
-  const twinkleTime = 5; // Updated to 9s as per your previous request
-  const xOffset = -10;
-  const yOffset = -15;
-  const tailLength = 50;
-  const starDuration = 3; // Updated to 3s as per your previous request
-  const travelDistance = 180;
-  
-  // Mouse movement tracking
-  const lastPositionRef = useRef({ x: 0, y: 0 });
-  const movementStartRef = useRef(0);
-  const isMovingRef = useRef(false);
-  const lastStarTimeRef = useRef(0);
-
-  useEffect(() => {
-    generateStars(density, fadeThreshold, curveIntensity, galaxyPattern);
-  }, [density, fadeThreshold, curveIntensity, galaxyPattern]);
-
-  // Fix the mouse movement tracking useEffect
-  useEffect(() => {
-    const handleMouseMove = (e) => {
-      const currentTime = Date.now();
-      const { clientX: x, clientY: y } = e;
-      
-      // Only track movement in the threshold area
-      const screenHeight = window.innerHeight;
-      const thresholdHeight = (fadeThreshold / 100) * screenHeight;
-      
-      if (y > thresholdHeight) {
-        // Reset tracking when outside threshold area
-        isMovingRef.current = false;
-        return;
-      }
-      
-      // Calculate distance moved
-      const lastPos = lastPositionRef.current;
-      const distance = Math.sqrt(Math.pow(x - lastPos.x, 2) + Math.pow(y - lastPos.y, 2));
-      
-      // Update last position
-      lastPositionRef.current = { x, y };
-      
-      // If not already tracking movement and mouse has moved enough
-      if (!isMovingRef.current && distance > 5) {
-        isMovingRef.current = true;
-        movementStartRef.current = currentTime;
-      }
-      
-      // If movement has been consistent for ~1 second
-      if (isMovingRef.current && 
-          currentTime - movementStartRef.current > 1000 &&
-          currentTime - lastStarTimeRef.current > 2000) { // Don't create stars too quickly
-        
-        // Calculate the angle of movement
-        const angle = Math.atan2(y - lastPos.y, x - lastPos.x) * (180 / Math.PI);
-        
-        // Create a shooting star
-        createShootingStar(x, y, angle);
-        
-        // Reset tracking
-        isMovingRef.current = false;
-        lastStarTimeRef.current = currentTime;
-      }
-    };
-
-    // Add event listener
-    window.addEventListener('mousemove', handleMouseMove);
-    
-    // Clean up
-    return () => {
-      window.removeEventListener('mousemove', handleMouseMove);
-    };
-  }, []);
-
-  const generateStars = (totalStars, threshold, curve, useGalaxyPattern) => {
-    const newStars = [];
-    
-    // Number of spiral arms in our galaxy
-    const spiralArms = 3;
-    // How tightly wound the spirals are
-    const spiralTightness = 4;
-    // How much random deviation from the perfect spiral
-    const spiralNoise = 0.2;
-    
-    // Generate stars with galaxy-like distribution
-    for (let i = 0; i < totalStars; i++) {
-      // Generate random position for vertical distribution
-      const top = Math.random() * 100;
-      
-      // Apply threshold check
-      if (top < threshold) {
-        // Get normalized position for density calculation
-        const normalizedPosition = top / threshold;
-        
-        // Standard probability check for vertical distribution
-        if (Math.random() < 1 - Math.pow(normalizedPosition, curve)) {
-          // Generate star position based on galaxy pattern or random
-          let left, width, height, color, opacity;
-          
-          if (useGalaxyPattern) {
-            // Galaxy pattern: create spiral arm structure
-            // Start with random distance from center (weighted toward center)
-            const distanceFromCenter = Math.pow(Math.random(), 0.5) * 50; // 0-50% from center for edge-to-edge
-            
-            // Select a random spiral arm
-            const arm = Math.floor(Math.random() * spiralArms);
-            
-            // Angle depends on distance from center (creates spiral)
-            const angle = (arm * 2 * Math.PI / spiralArms) + 
-                         (distanceFromCenter / 100 * spiralTightness * Math.PI);
-            
-            // Add some random variation to make it look natural
-            const noiseX = (Math.random() - 0.5) * spiralNoise * distanceFromCenter;
-            const noiseY = (Math.random() - 0.5) * spiralNoise * distanceFromCenter;
-            
-            // Calculate position (50,50 is center of screen)
-            left = 50 + Math.cos(angle) * distanceFromCenter + noiseX;
-            
-            // Bulge in the center (more stars)
-            if (Math.random() < 0.3) {
-              left = 50 + (Math.random() - 0.5) * 20;
-            }
-            
-            // Ensure stars don't go off-screen
-            left = Math.max(0, Math.min(100, left));
-            
-            // Vary star size based on distance from center
-            width = height = `${Math.random() * 3}px`;
-            color = `rgba(255, 255, 255, ${Math.random()})`;
-            opacity = Math.random();
-          } else {
-            // Random star position
-            left = Math.random() * 100;
-            width = height = `${Math.random() * 3}px`;
-            color = `rgba(255, 255, 255, ${Math.random()})`;
-            opacity = Math.random();
-          }
-          
-          newStars.push({
-            width,
-            height,
-            top: `${top}%`,
-            left: `${left}%`,
-            backgroundColor: color,
-            opacity,
-            animationDelay: `${Math.random() * 5}s`,
-          });
-        }
-      }
-      // Stars beyond the fadeThreshold won't be included
-    }
-    setStars(newStars);
-  };
-
-  // Generate a random rotation angle for shooting stars
-  const getRandomRotation = () => {
-    // Random angle between 0 and 360 degrees with bias toward downward direction
-    const direction = Math.random();
-    
-    if (direction < 0.6) {
-      // 60% chance of downward direction (20-70 degrees)
-      return Math.random() * 50 + 20;
-    } else if (direction < 0.8) {
-      // 20% chance of rightward direction (0-20 or 340-360 degrees)
-      return Math.random() * 20;
-    } else {
-      // 20% chance of leftward direction (160-200 degrees)
-      return Math.random() * 40 + 160;
-    }
-  };
-
-  const createShootingStar = (x, y, angle) => {
-    // Only create shooting stars in the top threshold area
-    const screenHeight = window.innerHeight;
-    const thresholdHeight = (fadeThreshold / 100) * screenHeight;
-    
-    if (y > thresholdHeight) {
-      return; // Don't create shooting stars below the threshold
-    }
-    
-    // Higher probability in the center (horizontally)
-    const centerBias = 1 - Math.abs((x / window.innerWidth) - 0.5) * 1.5;
-    if (Math.random() > centerBias) {
-      return; // Skip based on horizontal position
-    }
-    
-    // Create a unique ID for this star
-    const id = Date.now();
-    
-    const newShootingStar = {
-      id,
-      x,
-      y,
-      rotation: angle,
-      created: Date.now()
-    };
-    
-    setShootingStars(prev => [...prev, newShootingStar]);
-    
-    // Remove the shooting star after animation completes
-    setTimeout(() => {
-      setShootingStars(prev => prev.filter(star => star.id !== id));
-    }, starDuration * 1000); // Use the dynamic duration
-  };
-
   return (
-    <div 
-      className="relative w-full h-screen bg-black flex overflow-hidden"
-    >
-      {/* Left sidebar with adjusted positioning */}
-      <div className="w-96 z-20 pl-6 pt-16 flex flex-col">
-        {/* Profile section - image and name side by side */}
-        <div className="flex items-center ml-22 mb-20 relative">
-          {/* Profile Picture - keep this fixed */}
-          <img
-            src="https://i.ibb.co/DgVrkTr5/Whats-App-Image-2025-03-14-at-15-41-53-95b8acab-1.png" 
-            alt="Profile"
-            className="w-45 h-70 rounded-lg object-cover"
-          />
-          
-          {/* Name pushed further to the right */}
-          <div className="ml-16 mb-28">
-            <h1 className="text-white font-bold" style={{ fontSize: '48px', lineHeight: '1.1' }}>
-              Mohammad<br/>
-              Umar
-            </h1>
-            <h2 className="text-gray-400 font-medium" style={{ fontSize: '24px', color: '#b4b4b4' }}>
-              CSE undergrad @ IIITD
-            </h2>
-          </div>
+    <>
+    <SiteNav />
+    <main className="mx-auto max-w-[680px] px-6 pt-16 sm:pt-24">
+      <header className="flex flex-col-reverse gap-8 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-[34px] leading-tight font-semibold tracking-tight">
+            Mohammad Umar
+          </h1>
+          <p className="meta mt-2">
+            Final-year B.Tech. in Computer Science, IIIT-Delhi
+          </p>
+          <p className="meta mt-4 flex flex-wrap gap-x-5 gap-y-1">
+            <a href="mailto:umar23324@iiitd.ac.in">Email</a>
+            <a href={`${base}/static/Mohammad_Umar_CV.pdf`}>CV</a>
+            <a href="https://github.com/Celerium-Ce">GitHub</a>
+          </p>
         </div>
-        
-        {/* Navigation buttons with 48px spacing and centered */}
-        <div className="flex flex-col items-center" style={{ gap: '48px' }}>
-          {["About me", "Projects", "Work", "Contact"].map((text) => (
-            <button
-              key={text}
-              onClick={() => handleButtonClick(text)}
-              className="text-center text-lg font-medium transition-colors duration-200 ease-in-out"
-              style={{ 
-                color: selectedButton === text ? '#FFFFFF' : '#B4B4B4'
-              }}
-            >
-              {text}
-            </button>
+        <img
+          src={`${base}/static/pfp.png`}
+          alt="Mohammad Umar"
+          width={560}
+          height={660}
+          className="h-40 w-[136px] rounded-2xl object-cover grayscale-[15%] sm:h-52 sm:w-[176px]"
+        />
+      </header>
+
+      <Section label="About" id="about">
+        <p>
+          I work on theoretical computer science. I am most interested in
+          graph algorithms (online, streaming and approximation), randomized
+          algorithms, computational complexity and hardness of approximation,
+          and quantum algorithms and complexity.
+        </p>
+        <p className="mt-4">
+          I am applying to research master&apos;s and PhD programs for Fall
+          2027.
+        </p>
+      </Section>
+
+      <Section label="Research" id="research">
+        <ul className="space-y-7">
+          {research.map((r) => (
+            <li key={r.title}>
+              <div className="flex items-baseline justify-between gap-4">
+                <h3 className="font-semibold">{r.title}</h3>
+                <span className="meta shrink-0">{r.when}</span>
+              </div>
+              <p className="meta mt-0.5">{r.with}</p>
+              <p className="mt-2">{r.text}</p>
+            </li>
           ))}
-        </div>
-      </div>
-      
-      {/* Main content area */}
-      <div className="flex-1 flex items-center justify-center">
-        {/* Content based on selected button */}
-        <div className="text-white p-6 relative z-40"> {/* Added z-40 to ensure it's above stars */}
-          {selectedButton === "About me" && (
-            <div className='user' style={{ userSelect: 'text', pointerEvents: 'auto' }}>
-              <p className='pl-4 pr-50 pt-25'>I am a second-year Computer Science student at IIIT Delhi, with a strong interest in Quantum Computing and Quantum Information, particularly in quantum algorithms and quantum complexity theory.<br/>
-                I am also passionate about algorithm design, quantum communication, and graph theory, as I enjoy exploring the mathematical and computational aspects of these fields
-<br/>
-<br/>
-Beyond academics, I have a creative side and love engaging with fictional arts, 3D modeling, and animation. I also enjoy playing tennis and traveling
-<br/>
-<br/>
-You can find my curriculum vitae <a href="https://drive.google.com/file/d/1NQIL1RazZmD2SdZ-9C6Eq7ggY7H8e1uB/view?usp=sharing">here</a>.
-              </p>
-            </div>
-          )}
-          
-          {selectedButton === "Projects" && (
-            <div>
-              <h2 className="text-3xl mb-4">Projects</h2>
-              <p>This is where my projects will be displayed.</p>
-            </div>
-          )}
-          
-          {selectedButton === "Work" && (
-            <div>
-              <h2 className="text-3xl mb-4">Work Experience</h2>
-              <p>This is my work experience section.</p>
-            </div>
-          )}
-          
-          {selectedButton === "Contact" && (
-            <div>
-              <h2 className="text-3xl mb-4">Contact Me</h2>
-              <p>Here&apos;s how you can get in touch with me.</p>
-            </div>
-          )}
-        </div>
-      </div>
-      
-      {/* Debug display 
-      <div className="absolute top-4 right-4 bg-black/50 p-2 text-white text-sm z-50">
-        Selected: {selectedButton}
-      </div>
-      */}
-      
-      {/* Star background */}
-      <div className="absolute top-0 left-0 w-full h-full overflow-hidden">
-        {stars.map((star, i) => (
-          <div
-            key={i}
-            className="absolute bg-white rounded-full opacity-0 animate-twinkle"
-            style={star}
-          />
-        ))}
-      </div>
+        </ul>
+      </Section>
 
-      {shootingStars.map(star => (
-        <div 
-          key={star.id} 
-          className="night"
-          style={{
-            transform: `translate(
-              calc(${star.x}px + ${xOffset}vw), 
-              calc(${star.y}px + ${yOffset}vh)
-            ) rotateZ(${star.rotation}deg)`,
-            zIndex: 30
-          }}
-        >
-          <div className="star"></div>
+      <Section label="Experience" id="experience">
+        <ul className="space-y-3">
+          {experience.map((e) => (
+            <li
+              key={e.role}
+              className="flex items-baseline justify-between gap-4"
+            >
+              <span>
+                {e.role}, <span className="text-[var(--muted)]">{e.org}</span>
+              </span>
+              <span className="meta shrink-0">{e.when}</span>
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      <Section label="Education" id="education">
+        <div className="flex items-baseline justify-between gap-4">
+          <span>B.Tech. in Computer Science and Engineering, IIIT-Delhi</span>
+          <span className="meta shrink-0">2023 – 2027</span>
         </div>
-      ))}
+        <p className="meta mt-0.5">CGPA: 9.4</p>
+      </Section>
 
-      {/* Add a test button */}
-      
-      
-      <style jsx>{`
-        @keyframes twinkle {
-          0%, 100% { opacity: 0; }
-          50% { opacity: 1; }
-        }
-        .animate-twinkle {
-          animation: twinkle ${twinkleTime}s infinite;
-        }
-        
-        .night {
-          position: absolute;
-          width: 300px;
-          height: 300px;
-          transform-origin: center center;
-        }
-        
-        .star {
-          position: absolute;
-          left: 50%;
-          top: 50%;
-          height: 0.5px;
-          background: linear-gradient(-45deg, #FFF, rgba(0, 0, 255, 0));
-          border-radius: 999px;
-          filter: drop-shadow(0 0 4px #FFF);
-          animation: tail ${starDuration}s ease-in-out infinite,
-                     falling ${starDuration}s ease-in-out infinite;
-        }
-        
-        @keyframes tail {
-          0% {
-            width: 0;
-          }
-          30% {
-            width: ${tailLength}px;
-          }
-          100% {
-            width: 0;
-          }
-        }
-        
-        @keyframes falling {
-          0% {
-            transform: translateX(0);
-          }
-          100% {
-            transform: translateX(${travelDistance}px);
-          }
-        }
-
-        /* Add these new styles */
-        .user {
-          pointer-events: auto !important;
-          user-select: text !important;
-          -webkit-user-select: text !important;
-          -moz-user-select: text !important;
-          -ms-user-select: text !important;
-        }
-        
-        /* Make stars non-interactive */
-        .absolute.bg-white.rounded-full {
-          pointer-events: none;
-        }
-        
-        /* Make shooting stars non-interactive */
-        .night {
-          pointer-events: none;
-        }
-      `}</style>
-    </div>
+    </main>
+    <section id="elsewhere" className="night relative mt-14 overflow-hidden scroll-mt-10">
+      <Sky />
+      <div className="relative mx-auto max-w-[680px] px-6 pb-56">
+        <h2 className="label night-label mb-5">Elsewhere</h2>
+        <p className="night-text">
+          Away from the desk I trek in the Himalaya, most recently Kedarkantha
+          and Bhrigu Lake, and play tennis.
+        </p>
+      </div>
+    </section>
+    <p className="meta updated-badge">Updated November 2026</p>
+    </>
   );
 }

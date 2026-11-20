@@ -1,26 +1,314 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --bg: #fbfaf7;
+  --text: #1c1c1a;
+  --muted: #6b6a66;
+  --rule: #e4e1da;
+  --accent: #2f4a6d;
+  --ridge: #c9c4b8;
+  --star: #8a8576;
+  --mtn-far: #c7d6dc;
+  --mtn-near: #a9bdc6;
+  --mtn-snow: #ffffff;
+  --cloud: #fbfdfe;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  :root:not([data-theme="light"]) {
+    --bg: #111317;
+    --text: #e6e4df;
+    --muted: #9a9890;
+    --rule: #262a31;
+    --accent: #9db4d3;
+    --ridge: #3a3f48;
+    --star: #c9c6bd;
+    --mtn-far: #10131c;
+    --mtn-near: #05060a;
+    --mtn-snow: #2a3140;
   }
 }
 
+:root[data-theme="dark"] {
+  --bg: #111317;
+  --text: #e6e4df;
+  --muted: #9a9890;
+  --rule: #262a31;
+  --accent: #9db4d3;
+  --ridge: #3a3f48;
+  --star: #c9c6bd;
+  --mtn-far: #10131c;
+  --mtn-near: #05060a;
+  --mtn-snow: #2a3140;
+}
+
+html {
+  background: var(--bg);
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-serif), Georgia, "Times New Roman", serif;
+  font-size: 17px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, var(--accent) 35%, transparent);
+  transition: text-decoration-color 150ms ease;
+}
+
+a:hover {
+  text-decoration-color: var(--accent);
+}
+
+.label {
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.meta {
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+/* Elsewhere: the page fades into a sky, day or night depending on theme */
+.night {
+  background: linear-gradient(
+    to bottom,
+    var(--bg) 0%,
+    #eaf1f2 15%,
+    #d3e4e9 35%,
+    #bcd6de 55%,
+    #a7c9d4 75%,
+    #97bdcb 100%
+  );
+}
+
+.stars-group {
+  display: none;
+}
+
+.clouds-layer {
+  display: block;
+}
+
+.clouds-layer-near-text {
+  /* fade these clouds out behind the text column (max-w-680px, centered), in
+     real pixels, so the clear band tracks the text at any window width */
+  -webkit-mask-image: linear-gradient(
+    to right,
+    black 0,
+    black max(0px, calc(50% - 374px)),
+    transparent max(0px, calc(50% - 320px)),
+    transparent min(100%, calc(50% + 320px)),
+    black min(100%, calc(50% + 374px)),
+    black 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    black 0,
+    black max(0px, calc(50% - 374px)),
+    transparent max(0px, calc(50% - 320px)),
+    transparent min(100%, calc(50% + 320px)),
+    black min(100%, calc(50% + 374px)),
+    black 100%
+  );
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .stars-group {
+    display: block;
+  }
+  :root:not([data-theme="light"]) .clouds-layer {
+    display: none;
+  }
+}
+
+:root[data-theme="dark"] .stars-group {
+  display: block;
+}
+
+:root[data-theme="dark"] .clouds-layer {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .night {
+    background: linear-gradient(
+      to bottom,
+      var(--bg) 0%,
+      var(--bg) 6%,
+      #0d0f16 20%,
+      #0a0c13 34%,
+      #070810 48%,
+      #04050a 62%,
+      #020204 76%,
+      #000000 92%
+    );
+  }
+}
+
+:root[data-theme="dark"] .night {
+  background: linear-gradient(
+    to bottom,
+    var(--bg) 0%,
+    var(--bg) 6%,
+    #0d0f16 20%,
+    #0a0c13 34%,
+    #070810 48%,
+    #04050a 62%,
+    #020204 76%,
+    #000000 92%
+  );
+}
+
+.night-label {
+  color: var(--muted);
+}
+
+.night-text {
+  color: var(--text);
+}
+
+.night-meta {
+  color: var(--muted);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .night-label {
+    color: #aab3c2;
+  }
+  :root:not([data-theme="light"]) .night-text {
+    color: #e9e6de;
+  }
+  :root:not([data-theme="light"]) .night-meta {
+    color: #7f8898;
+  }
+}
+
+:root[data-theme="dark"] .night-label {
+  color: #aab3c2;
+}
+
+:root[data-theme="dark"] .night-text {
+  color: #e9e6de;
+}
+
+:root[data-theme="dark"] .night-meta {
+  color: #7f8898;
+}
+
+.theme-toggle {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid var(--rule);
+  background: var(--bg);
+  color: var(--muted);
+  cursor: pointer;
+  transition:
+    color 150ms ease,
+    border-color 150ms ease;
+}
+
+.theme-toggle:hover {
+  color: var(--text);
+  border-color: var(--muted);
+}
+
+.updated-badge {
+  position: fixed;
+  right: 20px;
+  bottom: 16px;
+  z-index: 40;
+  pointer-events: none;
+}
+
+.site-nav {
+  display: none;
+  position: fixed;
+  left: 28px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 40;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.site-nav a {
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 150ms ease;
+}
+
+.site-nav a:hover {
+  color: var(--text);
+}
+
+@media (min-width: 1024px) {
+  .site-nav {
+    display: flex;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .twinkle {
+    animation: glint 7s ease-in-out infinite;
+  }
+  .twinkle.d2 {
+    animation-delay: 2.3s;
+  }
+  .twinkle.d3 {
+    animation-delay: 4.6s;
+  }
+}
+
+@keyframes glint {
+  0%,
+  100% {
+    opacity: 0.2;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cloud-drift {
+    animation-name: cloud-drift;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+  }
+}
+
+@keyframes cloud-drift {
+  0%,
+  100% {
+    transform: translateX(calc(-1 * var(--drift-amp, 6px)));
+  }
+  50% {
+    transform: translateX(var(--drift-amp, 6px));
+  }
 }
