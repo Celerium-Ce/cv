@@ -1,3 +1,5 @@
+import CopyEmail from "./CopyEmail";
+
 const base = process.env.NODE_ENV === "production" ? "/cv" : "";
 
 const education = {
@@ -400,13 +402,13 @@ export default function Page() {
             Final-year B.Tech. in Computer Science, IIIT-Delhi
           </p>
           <p className="meta mt-4 flex flex-wrap gap-x-5 gap-y-1">
-            <a href="mailto:umar23324@iiitd.ac.in">Email</a>
+            <CopyEmail email="umar23324@iiitd.ac.in" />
             <a href={`${base}/static/Mohammad_Umar_CV.pdf`}>CV</a>
             <a href="https://github.com/Celerium-Ce">GitHub</a>
           </p>
         </div>
         <img
-          src={`${base}/static/pfp.png`}
+          src={`${base}/static/pfp.jpg`}
           alt="Mohammad Umar"
           width={560}
           height={660}
@@ -420,11 +422,9 @@ export default function Page() {
           where I am working with Dr. Debajyoti Bera and Dr. Syamantak Das.
         </p>
         <p className="mt-4">
-          I am interested in theoretical computer science, particularly
-          quantum complexity theory, randomized algorithms, computational
-          complexity (including hardness of approximation), quantum
-          algorithms, and online, streaming and approximation algorithms,
-          especially for graph problems.
+          My research interests are quantum complexity theory, randomized
+          algorithms, computational complexity, quantum algorithms, and
+          online, streaming and approximation algorithms.
         </p>
         <p className="mt-4">
           I am applying to research master&apos;s and PhD programs for Fall
@@ -548,8 +548,8 @@ export default function Page() {
       <div className="relative mx-auto max-w-[680px] px-6 pb-56">
         <h2 className="label night-label mb-5">Elsewhere</h2>
         <p className="night-text">
-          Away from the desk I trek in the Himalaya, most recently Kedarkantha
-          and Bhrigu Lake, and play tennis.
+          Away from the desk I trek in the Himalaya, most recently Bhrigu
+          Lake and Kareri Lake, and play tennis.
         </p>
       </div>
     </section>
