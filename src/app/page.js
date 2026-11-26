@@ -2,102 +2,44 @@ import CopyEmail from "./CopyEmail";
 
 const base = process.env.NODE_ENV === "production" ? "/cv" : "";
 
-const education = {
-  school: "Indraprastha Institute of Information Technology Delhi (IIIT-Delhi)",
-  where: "New Delhi, India",
-  degree:
-    "B.Tech. in Computer Science and Engineering, CGPA: 9.4/10 (through 6th semester)",
-  when: "2023 – 2027 (expected)",
-  coursework:
-    "Selected coursework (A/A+): Computational Complexity, Theory of Computation, Analysis and Design of Algorithms, Modern Algorithm Design, Graph Theory, Probabilistic Methods in Combinatorics, Quantum Computing, Quantum Cryptography. In progress: Randomized Algorithms, Stochastic Processes and Applications.",
-};
-
 const research = [
   {
     title: "Online Steiner Forest",
+    with: "Dr. Syamantak Das, IIIT-Delhi",
     when: "Aug 2026 – present",
-    with: "Advisor: Dr. Syamantak Das, IIIT-Delhi",
-    bullets: [
-      "Showed that the greedy algorithm is O(log k)-competitive on planar graphs, compared with Θ(log k log log k) in general metrics (Gholami et al., 2026); write-up in progress.",
-      "Showed that greedy is O(D log α log k)-competitive on metrics of doubling dimension D in which every pair has contraction at most α.",
-    ],
+    text: "Showed that the greedy algorithm is O(log k)-competitive on planar graphs, compared with Θ(log k log log k) in general metrics (Gholami et al., 2026), and O(D log α log k)-competitive on metrics of doubling dimension D in which every pair has contraction at most α. Write-up in progress.",
   },
   {
     title: "Quantum Linear-Algebraic Graph Algorithms",
+    with: "B.Tech. thesis, Dr. Debajyoti Bera, IIIT-Delhi",
     when: "Jan 2026 – present",
-    with: "B.Tech. thesis, advisor: Dr. Debajyoti Bera, IIIT-Delhi",
-    bullets: [
-      "Designing graph algorithms that use quantum linear-algebraic techniques to achieve speedups.",
-      "Designed an approximate triangle-counting algorithm based on a block encoding of the adjacency matrix.",
-    ],
+    text: "Designing graph algorithms that use quantum linear-algebraic techniques to achieve speedups, including an approximate triangle-counting algorithm based on a block encoding of the adjacency matrix.",
   },
   {
     title: "Quantum Breadth-First Search",
+    with: "Dr. Debajyoti Bera, IIIT-Delhi",
     when: "Jul 2025 – Dec 2025",
-    with: "Advisor: Dr. Debajyoti Bera, IIIT-Delhi",
-    bullets: [
-      "Designed a circuit-level quantum BFS with explicit oracle constructions, analysed in gate depth rather than query complexity.",
-      "Analysed the practical limitations of implementing the quantum BFS of Ambainis and Špalek at the circuit level, in particular the gate cost of the oracles it assumes.",
-    ],
+    text: "Designed a circuit-level quantum BFS with explicit oracle constructions, analysed in gate depth rather than query complexity, and analysed the practical limitations of implementing the quantum BFS of Ambainis and Špalek at the circuit level, in particular the gate cost of the oracles it assumes.",
   },
+];
+
+const experience = [
   {
-    title: "Research Intern",
+    role: "Research Intern, quantum error correction",
+    org: "IBM Research India",
     when: "May 2025 – Dec 2025",
-    with: "IBM Research India. Mentors: Dr. Dhinakaran Vinayagamurthy, Dhiraj Madan",
-    bullets: [
-      "Studied quantum error correction (stabilizer and tensor-network codes) and reinforcement-learning approaches to code discovery.",
-    ],
   },
-];
-
-const talks = [
-  {
-    title: "Poster: Quantum Linear-Algebraic Graph Algorithms, IIIT-Delhi",
-    when: "May 2026",
-  },
-];
-
-const teaching = [
-  {
-    title:
-      "Teaching Assistant, Graph Theory, IIIT-Delhi. Instructor: Dr. Manuj Mukherjee",
-    when: "Winter 2026",
-  },
-];
-
-const industry = [
   {
     role: "Software Engineer Intern",
     org: "Microsoft",
-    where: "Hyderabad, India",
     when: "May 2026 – Jul 2026",
-    bullets: [
-      "Built a distributed batch-inference system for AI workloads, used by four production services; it achieved 2–5× higher throughput and 3–4× lower latency than the managed service it replaced.",
-    ],
-  },
-];
-
-const honours = [
-  {
-    title: "Dean's Academic List, IIIT-Delhi",
-    when: "2023–24, 2024–25, 2025–26",
   },
   {
-    title: "IBM Qiskit Global Summer School, completed with Excellence",
-    when: "2024, 2025",
+    role: "Teaching Assistant, Graph Theory",
+    org: "IIIT-Delhi",
+    when: "Winter 2026",
   },
 ];
-
-const activities = [
-  {
-    title: "Events team, Undergraduate Research Club, IIIT-Delhi",
-    when: "2024 – present",
-  },
-  { title: "Debating, IIIT-Delhi", when: "" },
-];
-
-const skills =
-  "Python, C++, JavaScript, SQL; Qiskit, LaTeX, Node.js, Next.js, Supabase";
 
 function Section({ label, id, children }) {
   return (
@@ -110,14 +52,9 @@ function Section({ label, id, children }) {
 
 const NAV_LINKS = [
   { href: "#about", label: "About" },
-  { href: "#education", label: "Education" },
   { href: "#research", label: "Research" },
-  { href: "#talks", label: "Talks" },
-  { href: "#teaching", label: "Teaching" },
-  { href: "#industry", label: "Industry" },
-  { href: "#honours", label: "Honours" },
-  { href: "#activities", label: "Activities" },
-  { href: "#skills", label: "Skills" },
+  { href: "#experience", label: "Experience" },
+  { href: "#education", label: "Education" },
   { href: "#elsewhere", label: "Elsewhere" },
 ];
 
@@ -418,11 +355,7 @@ export default function Page() {
 
       <Section label="About" id="about">
         <p>
-          I am a final-year undergraduate in Computer Science at IIIT-Delhi,
-          where I am working with Dr. Debajyoti Bera and Dr. Syamantak Das.
-        </p>
-        <p className="mt-4">
-          I am interested in theoretical computer science, particularly
+          I work on theoretical computer science. I am most interested in
           quantum complexity theory, randomized algorithms, computational
           complexity, quantum algorithms, and online, streaming and
           approximation algorithms.
@@ -431,16 +364,6 @@ export default function Page() {
           I am applying to research master&apos;s and PhD programs for Fall
           2027.
         </p>
-      </Section>
-
-      <Section label="Education" id="education">
-        <div className="flex items-baseline justify-between gap-4">
-          <span>{education.school}</span>
-          <span className="meta shrink-0">{education.when}</span>
-        </div>
-        <p className="meta mt-0.5">{education.where}</p>
-        <p className="mt-2">{education.degree}</p>
-        <p className="meta mt-2">{education.coursework}</p>
       </Section>
 
       <Section label="Research" id="research">
@@ -452,95 +375,34 @@ export default function Page() {
                 <span className="meta shrink-0">{r.when}</span>
               </div>
               <p className="meta mt-0.5">{r.with}</p>
-              <ul className="mt-2 list-disc space-y-1 pl-5">
-                {r.bullets.map((b, i) => (
-                  <li key={i}>{b}</li>
-                ))}
-              </ul>
+              <p className="mt-2">{r.text}</p>
             </li>
           ))}
         </ul>
       </Section>
 
-      <Section label="Talks and Posters" id="talks">
+      <Section label="Experience" id="experience">
         <ul className="space-y-3">
-          {talks.map((t) => (
+          {experience.map((e) => (
             <li
-              key={t.title}
+              key={e.role}
               className="flex items-baseline justify-between gap-4"
             >
-              <span>{t.title}</span>
-              <span className="meta shrink-0">{t.when}</span>
+              <span>
+                {e.role}, <span className="text-[var(--muted)]">{e.org}</span>
+              </span>
+              <span className="meta shrink-0">{e.when}</span>
             </li>
           ))}
         </ul>
       </Section>
 
-      <Section label="Teaching" id="teaching">
-        <ul className="space-y-3">
-          {teaching.map((t) => (
-            <li
-              key={t.title}
-              className="flex items-baseline justify-between gap-4"
-            >
-              <span>{t.title}</span>
-              <span className="meta shrink-0">{t.when}</span>
-            </li>
-          ))}
-        </ul>
-      </Section>
-
-      <Section label="Industry Experience" id="industry">
-        <ul className="space-y-7">
-          {industry.map((e) => (
-            <li key={e.role}>
-              <div className="flex items-baseline justify-between gap-4">
-                <h3 className="font-semibold">{e.role}</h3>
-                <span className="meta shrink-0">{e.when}</span>
-              </div>
-              <p className="meta mt-0.5">
-                {e.org}, {e.where}
-              </p>
-              <ul className="mt-2 list-disc space-y-1 pl-5">
-                {e.bullets.map((b, i) => (
-                  <li key={i}>{b}</li>
-                ))}
-              </ul>
-            </li>
-          ))}
-        </ul>
-      </Section>
-
-      <Section label="Honours and Schools" id="honours">
-        <ul className="space-y-3">
-          {honours.map((h) => (
-            <li
-              key={h.title}
-              className="flex items-baseline justify-between gap-4"
-            >
-              <span>{h.title}</span>
-              <span className="meta shrink-0">{h.when}</span>
-            </li>
-          ))}
-        </ul>
-      </Section>
-
-      <Section label="Activities" id="activities">
-        <ul className="space-y-3">
-          {activities.map((a) => (
-            <li
-              key={a.title}
-              className="flex items-baseline justify-between gap-4"
-            >
-              <span>{a.title}</span>
-              {a.when && <span className="meta shrink-0">{a.when}</span>}
-            </li>
-          ))}
-        </ul>
-      </Section>
-
-      <Section label="Skills" id="skills">
-        <p>{skills}</p>
+      <Section label="Education" id="education">
+        <div className="flex items-baseline justify-between gap-4">
+          <span>B.Tech. in Computer Science and Engineering, IIIT-Delhi</span>
+          <span className="meta shrink-0">2023 – 2027 (expected)</span>
+        </div>
+        <p className="meta mt-0.5">CGPA: 9.4/10 (through 6th semester)</p>
       </Section>
 
     </main>
