@@ -422,9 +422,10 @@ export default function Page() {
           where I am working with Dr. Debajyoti Bera and Dr. Syamantak Das.
         </p>
         <p className="mt-4">
-          My research interests are quantum complexity theory, randomized
-          algorithms, computational complexity, quantum algorithms, and
-          online, streaming and approximation algorithms.
+          I am interested in theoretical computer science, particularly
+          quantum complexity theory, randomized algorithms, computational
+          complexity, quantum algorithms, and online, streaming and
+          approximation algorithms.
         </p>
         <p className="mt-4">
           I am applying to research master&apos;s and PhD programs for Fall
